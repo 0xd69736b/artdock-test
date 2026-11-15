@@ -1,5 +1,4 @@
 using Core.Network;
-using System.Net;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,25 +37,22 @@ namespace Menu.UI
 
         private void OnJoinClicked()
         {
-            if (!ushort.TryParse(portTxt.text, out ushort port))
+            string address = string.Empty;
+            if(!EndpointValidator.TryParsePort(portTxt.text, out ushort port, out string error) || 
+               !EndpointValidator.TryParseJoinAddress(addressTxt.text, out address, out error))
             {
-                Debug.Log($"issue with port value: {portTxt.text}");
-                return;
-            }
-            if(!IPAddress.TryParse(addressTxt.text, out IPAddress addressInst))
-            {
-                Debug.Log($"issue with address value: {addressTxt.text}");
+                Debug.LogWarning(error);
                 return;
             }
 
-            connectionService.Join(addressInst.ToString(), port);
+            connectionService.Join(address, port);
         }
 
         private void OnHostClicked()
         {
-            if(!ushort.TryParse(portTxt.text, out ushort port))
+            if (!EndpointValidator.TryParsePort(portTxt.text, out ushort port, out string error))
             {
-                Debug.Log($"issue with port value: {portTxt.text}");
+                Debug.LogWarning(error);
                 return;
             }
             connectionService.Host(port);

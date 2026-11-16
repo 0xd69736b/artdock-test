@@ -1,6 +1,5 @@
 using System;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using Zenject;
 
@@ -9,15 +8,16 @@ namespace Core.Network
 
     public class ConnectionService : IInitializable, IDisposable
     {
-        private const string ANY_ADDRESS = "0.0.0.0";
 
         private NetworkManager networkManager;
-        private UnityTransport networkTransport;
+        private ITransportAdapter transport;
 
-        public ConnectionService(NetworkManager networkManager)
+        public string AddressHint => transport.AddressHint;
+
+        public ConnectionService(NetworkManager networkManager, ITransportAdapter transport)
         {
             this.networkManager = networkManager;
-            networkTransport = networkManager.GetComponentInChildren<UnityTransport>();
+            this.transport = transport;
         }
 
 
@@ -34,6 +34,7 @@ namespace Core.Network
         {
             networkManager.OnClientConnectedCallback += OnClientConnectedCallback;
             networkManager.OnClientDisconnectCallback += OnClientDisconnectCallback;
+            networkManager.NetworkConfig.NetworkTransport = transport.Transport;
         }
 
         private void OnClientDisconnectCallback(ulong clientId)
@@ -46,31 +47,42 @@ namespace Core.Network
             Debug.Log($"Connected client: {clientId}");
         }
 
-        public bool Host(ushort port)
+        public bool Host(string address)
         {
             if (networkManager.IsListening)
                 return false;
 
-            networkTransport.SetConnectionData(ANY_ADDRESS, port);
-            bool success = networkManager.StartHost();
+            bool success = transport.TrySetupHost(address, out string error);
+            if(!success)
+            {
+                Debug.LogError(error);
+                return false;
+            }
+
+            success = networkManager.StartHost();
             if(success)
-                Debug.Log($"Started host at {ANY_ADDRESS}:{port}");
+                Debug.Log($"Started host at address: {address}");
             else
-                Debug.LogWarning($"Failed to start host at port {port}");
+                Debug.LogWarning($"Failed to start host at address: {address}");
             return success;
         }
 
-        public bool Join(string address, ushort port)
+        public bool Join(string address)
         {
             if (networkManager.IsListening)
                 return false;
 
-            networkTransport.SetConnectionData(address, port);
-            bool success = networkManager.StartClient();
+            bool success = transport.TrySetupClient(address, out string error);
+            if (!success)
+            {
+                Debug.LogError(error);
+                return false;
+            }
+            success = networkManager.StartClient();
             if (success)
-                Debug.Log($"Started client at {address}:{port}");
+                Debug.Log($"Started client at address: {address}");
             else
-                Debug.LogWarning($"Failed to start client at {address}:{port}");
+                Debug.LogWarning($"Failed to start client at address {address}");
             return success;
         }
 

@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 
-namespace Core.Network
+namespace Core.Network.UTP
 {
 
     public static class EndpointValidator
@@ -56,6 +56,32 @@ namespace Core.Network
             address = value;
             error = null;
             return true;
+        }
+
+        public static bool TryParseEndpoint(string text, out string address, out ushort port, out string error)
+        {
+            address = null;
+            port = 0;
+
+            string value = text?.Trim();
+            int separator = value?.LastIndexOf(':') ?? -1;
+
+            if (separator <= 0 || separator == value.Length - 1)
+            {
+                error = $"Invalid endpoint '{text}'. Use IP:port, e.g. 192.168.0.10:7777.";
+                return false;
+            }
+
+            return TryParseJoinAddress(value.Substring(0, separator), out address, out error) &&
+                   TryParsePort(value.Substring(separator + 1), out port, out error);
+        }
+
+        /// <summary>The host only needs a port, so "IP:port", ":port" and "port" are all accepted.</summary>
+        public static bool TryParseHostPort(string text, out ushort port, out string error)
+        {
+            string value = text?.Trim() ?? string.Empty;
+            int separator = value.LastIndexOf(':');
+            return TryParsePort(separator >= 0 ? value.Substring(separator + 1) : value, out port, out error);
         }
     }
 

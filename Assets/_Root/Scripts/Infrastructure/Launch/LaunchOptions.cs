@@ -12,15 +12,13 @@ namespace Core.Infrastructure.Launch
 
     /// <summary>
     /// Settings passed on the command line, e.g.
-    /// <c>artdock-test.exe -mode client -address 192.168.0.10 -port 7777 -name Bob</c>.
-    /// Values are stored as typed; they are validated by whoever uses them, so the menu and the
-    /// auto start report bad input the same way. Null means "not set".
+    /// <c>artdock-test.exe -mode client -address 192.168.0.10:7777 -name Bob</c>.
+    /// The address is in the active transport's format and is validated by the transport adapter.
     /// </summary>
     public sealed class LaunchOptions
     {
         public LaunchMode Mode { get; private set; } = LaunchMode.Menu;
         public string Address { get; private set; }
-        public string Port { get; private set; }
         public string PlayerName { get; private set; }
 
         public static LaunchOptions FromCommandLine() => Parse(Environment.GetCommandLineArgs());
@@ -44,9 +42,6 @@ namespace Core.Infrastructure.Launch
                     case "-address":
                         options.Address = value;
                         break;
-                    case "-port":
-                        options.Port = value;
-                        break;
                     case "-name":
                         options.PlayerName = value;
                         break;
@@ -57,7 +52,7 @@ namespace Core.Infrastructure.Launch
         }
 
         public override string ToString() =>
-            $"mode {Mode}, address {Address ?? "-"}, port {Port ?? "-"}, name {PlayerName ?? "-"}";
+            $"mode {Mode}, address {Address ?? "-"}, name {PlayerName ?? "-"}";
     }
 
 }

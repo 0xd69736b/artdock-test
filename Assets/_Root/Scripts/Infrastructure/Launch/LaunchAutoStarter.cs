@@ -10,7 +10,6 @@ namespace Core.Infrastructure.Launch
     /// </summary>
     public sealed class LaunchAutoStarter
     {
-        private const string DEFAULT_PORT = "7777";
 
         private readonly LaunchOptions options;
         private readonly ConnectionService connectionService;
@@ -26,6 +25,7 @@ namespace Core.Infrastructure.Launch
         {
             if (consumed)
                 return;
+
             consumed = true;
 
             if (options.Mode == LaunchMode.Menu)
@@ -33,26 +33,20 @@ namespace Core.Infrastructure.Launch
 
             Debug.Log($"[Launch] {options}");
 
-            if (!EndpointValidator.TryParsePort(options.Port ?? DEFAULT_PORT, out ushort port, out string error))
+            if (string.IsNullOrEmpty(options.Address))
             {
-                Debug.LogError($"[Launch] Ignored -mode {options.Mode}: {error}");
+                Debug.LogError($"[Launch] -mode {options.Mode} requires -address.");
                 return;
             }
 
             switch (options.Mode)
             {
                 case LaunchMode.Host:
-                    connectionService.Host(port);
+                    connectionService.Host(options.Address);
                     break;
 
                 case LaunchMode.Client:
-                    string rawAddress = options.Address ?? EndpointValidator.LOOPBACK_ADDRESS;
-                    if (!EndpointValidator.TryParseJoinAddress(rawAddress, out string address, out error))
-                    {
-                        Debug.LogError($"[Launch] Ignored -mode {options.Mode}: {error}");
-                        return;
-                    }
-                    connectionService.Join(address, port);
+                    connectionService.Join(options.Address);
                     break;
             }
         }

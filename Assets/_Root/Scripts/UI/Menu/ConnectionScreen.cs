@@ -15,8 +15,6 @@ namespace Menu.UI
         private Button hostBtn;
         [SerializeField]
         private TMP_InputField addressTxt;
-        [SerializeField]
-        private TMP_InputField portTxt;
 
         private ConnectionService connectionService;
 
@@ -33,29 +31,21 @@ namespace Menu.UI
             hostBtn.onClick.AddListener(OnHostClicked);
         }
 
+        private void Start()
+        {
+            ((TMP_Text)addressTxt.placeholder).text = connectionService.AddressHint;
+        }
+
 
 
         private void OnJoinClicked()
         {
-            string address = string.Empty;
-            if(!EndpointValidator.TryParsePort(portTxt.text, out ushort port, out string error) || 
-               !EndpointValidator.TryParseJoinAddress(addressTxt.text, out address, out error))
-            {
-                Debug.LogWarning(error);
-                return;
-            }
-
-            connectionService.Join(address, port);
+            connectionService.Join(addressTxt.text);
         }
 
         private void OnHostClicked()
         {
-            if (!EndpointValidator.TryParsePort(portTxt.text, out ushort port, out string error))
-            {
-                Debug.LogWarning(error);
-                return;
-            }
-            connectionService.Host(port);
+            connectionService.Host(addressTxt.text);
         }
 
 

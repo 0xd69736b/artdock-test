@@ -39,15 +39,23 @@ namespace Core.Infrastructure.Launch
                 return;
             }
 
+            string error = string.Empty;
+            bool success = false;
+
             switch (options.Mode)
             {
                 case LaunchMode.Host:
-                    connectionService.Host(options.Address);
+                    success = connectionService.Host(options.Address, out error);
                     break;
 
                 case LaunchMode.Client:
-                    connectionService.Join(options.Address);
+                    success = connectionService.Join(options.Address, out error);
                     break;
+            }
+
+            if(!success)
+            {
+                Debug.LogError(error);
             }
         }
     }

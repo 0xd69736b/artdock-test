@@ -1,6 +1,9 @@
 using Core.Infrastructure.Config;
 using Core.Infrastructure.Launch;
 using Core.Network;
+using Core.Network.Approve;
+using Core.Network.Approve.Payload;
+using Core.Network.Approve.Rules;
 using Core.Network.UTP;
 using System;
 using Unity.Netcode;
@@ -20,12 +23,15 @@ namespace Core.Infrastructure
         {
             Container.BindInterfacesAndSelfTo<SceneLoaderService>().AsSingle();
             Container.Bind<NetworkManager>().FromMethod(_ => Instantiate(projectDeps.NetworkManagerPrefab)).AsSingle().NonLazy();
+
+
             Container.BindInterfacesAndSelfTo<ConnectionService>().AsSingle().NonLazy();
 
             Container.BindInstance(LaunchOptions.FromCommandLine());
             Container.Bind<LaunchAutoStarter>().AsSingle();
 
             InstallTransport();
+            InstallConnection();
         }
 
         private void InstallTransport()
@@ -43,6 +49,18 @@ namespace Core.Infrastructure
                 throw new InvalidOperationException("UnityTransport not found under the NetworkManager prefab.");
 
             return transport;
+        }
+
+        private void InstallConnection()
+        {
+            Container.BindInstance(projectDeps.SessionConfig);
+            Container.Bind<PlayerRegistry>().AsSingle();
+            Container.Bind<IConnectionPayloadProvider>().To<EmptyPayloadProvider>().AsSingle();
+
+            // Approve rules run in binding order. Order matters. Cheap checks first; later steps add lines here.
+            Container.Bind<IApproveRule>().To<MaxPlayersRule>().AsSingle();
+
+            Container.BindInterfacesAndSelfTo<ConnectionApprovalHandler>().AsSingle();
         }
 
 

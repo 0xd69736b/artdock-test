@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: ProjectDepsConfig
   m_EditorClassIdentifier: Assembly-CSharp::ProjectDepsConfig
   networkManagerPrefab: {fileID: 5030815728704544301, guid: 6deffac80a4f3c9449acebf8b1eb151b, type: 3}
+  sessionConfig: {fileID: 11400000, guid: 150d95d0db63b23449a11f41c8afa3f1, type: 2}

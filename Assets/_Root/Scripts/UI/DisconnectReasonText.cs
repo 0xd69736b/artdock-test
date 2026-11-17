@@ -1,0 +1,21 @@
+using Core.Network;
+
+namespace Menu.UI
+{
+    public static class DisconnectReasonText
+    {
+        public static string ToMessage(string reason)
+        {
+            if (string.IsNullOrEmpty(reason))
+                return string.Empty;
+
+            return reason switch
+            {
+                DisconnectReasons.SERVER_FULL => "Session is full",
+                DisconnectReasons.CONNECTION_FAILED => "Could not connect",
+                _ => $"Disconnected: {reason}",
+            };
+        }
+    }
+
+}

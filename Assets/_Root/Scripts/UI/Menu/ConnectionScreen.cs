@@ -15,6 +15,8 @@ namespace Menu.UI
         private Button hostBtn;
         [SerializeField]
         private TMP_InputField addressTxt;
+        [SerializeField]
+        private TMP_Text statusTxt;
 
         private ConnectionService connectionService;
 
@@ -34,18 +36,35 @@ namespace Menu.UI
         private void Start()
         {
             ((TMP_Text)addressTxt.placeholder).text = connectionService.AddressHint;
+            connectionService.StateChanged += OnStateChanged;
+            OnStateChanged(connectionService.State);
         }
 
+        private void OnDestroy()
+        {
+            connectionService.StateChanged -= OnStateChanged;
+        }
 
+        private void OnStateChanged(EConnectionState state)
+        {
+            statusTxt.text = state switch
+            {
+                EConnectionState.Connecting => state.ToString(),
+                EConnectionState.Connected => state.ToString(),
+                _ => DisconnectReasonText.ToMessage(connectionService.LastDisconnectReason),
+            };
+        }
 
         private void OnJoinClicked()
         {
-            connectionService.Join(addressTxt.text);
+            if(!connectionService.Join(addressTxt.text, out string error))
+                statusTxt.text = error;
         }
 
         private void OnHostClicked()
         {
-            connectionService.Host(addressTxt.text);
+            if(!connectionService.Host(addressTxt.text, out string error))
+                statusTxt.text = error;
         }
 
 

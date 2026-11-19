@@ -29,6 +29,7 @@ namespace Core.Infrastructure
 
             Container.BindInstance(LaunchOptions.FromCommandLine());
             Container.Bind<LaunchAutoStarter>().AsSingle();
+            Container.BindInterfacesAndSelfTo<SessionSceneFlow>().AsSingle();
 
             InstallTransport();
             InstallConnection();

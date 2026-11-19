@@ -4,6 +4,8 @@ using Core.Network;
 using Core.Network.Approve;
 using Core.Network.Approve.Payload;
 using Core.Network.Approve.Rules;
+using Core.Network.Session;
+using Core.Network.Spawn;
 using Core.Network.UTP;
 using System;
 using Unity.Netcode;
@@ -24,15 +26,19 @@ namespace Core.Infrastructure
             Container.BindInterfacesAndSelfTo<SceneLoaderService>().AsSingle();
             Container.Bind<NetworkManager>().FromMethod(_ => Instantiate(projectDeps.NetworkManagerPrefab)).AsSingle().NonLazy();
 
-
             Container.BindInterfacesAndSelfTo<ConnectionService>().AsSingle().NonLazy();
 
             Container.BindInstance(LaunchOptions.FromCommandLine());
             Container.Bind<LaunchAutoStarter>().AsSingle();
+
             Container.BindInterfacesAndSelfTo<SessionSceneFlow>().AsSingle();
+            Container.BindInterfacesTo<NetworkPrefabInjector>().AsSingle();
+            Container.Bind<SessionStateProvider>().AsSingle().NonLazy();
 
             InstallTransport();
             InstallConnection();
+
+            Container.BindInterfacesTo<SessionHost>().AsSingle();
         }
 
         private void InstallTransport()

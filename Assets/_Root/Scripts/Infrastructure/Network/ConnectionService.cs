@@ -30,6 +30,8 @@ namespace Core.Network
 
         public void Dispose()
         {
+            StateChanged = null;
+
             if (networkManager == null)
                 return;
 

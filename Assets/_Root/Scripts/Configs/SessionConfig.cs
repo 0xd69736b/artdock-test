@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using Core.Network.Session;
+using Unity.Netcode;
+using UnityEngine;
 
 namespace Core.Network.Config
 {
@@ -7,6 +9,9 @@ namespace Core.Network.Config
     {
         [SerializeField]
         private int maxPlayers;
+        [SerializeField]
+        private NetworkObject sessionStatePrefab;
         public int MaxPlayers => maxPlayers;
+        public NetworkObject SessionStatePrefab => sessionStatePrefab;
     }
 }

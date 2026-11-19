@@ -5,10 +5,12 @@ namespace Core.Network
     public readonly struct ConnectedPlayer
     {
         public ulong ClientId { get; }
+        public string PlayerName { get; }
 
-        public ConnectedPlayer(ulong clientId)
+        public ConnectedPlayer(ulong clientId, string playerName)
         {
             ClientId = clientId;
+            PlayerName = playerName;
         }
     }
 

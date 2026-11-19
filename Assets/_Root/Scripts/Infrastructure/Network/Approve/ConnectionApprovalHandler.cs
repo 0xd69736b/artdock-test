@@ -48,25 +48,37 @@ namespace Core.Network.Approve
 
         private void Handle(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
-            var context = new ApproveContext(request.ClientNetworkId, request.Payload);
             response.CreatePlayerObject = false;
             response.Pending = false;
 
-            foreach (IApproveRule rule in rules)
+            if (!ConnectionPayload.TryParse(request.Payload, out ConnectionPayload payload, out string parseError))
             {
-                if (!rule.Check(context, out string reason))
-                {
-                    response.Approved = false;
-                    response.Reason = reason;
-                    Debug.Log($"[Approval] Rejected {context.ClientId}: {reason}");
-                    return;
-                }
+                Reject(response, request.ClientNetworkId, DisconnectReasons.INVALID_PAYLOAD, parseError);
+                return;
             }
 
+            var context = new ApproveContext(request.ClientNetworkId, payload);
+            foreach (IApproveRule rule in rules)
+                if (!rule.Check(context, out string reason))
+                {
+                    Reject(response, context.ClientId, reason, null);
+                    return;
+                }
+
             response.Approved = true;
-            registry.Add(new ConnectedPlayer(context.ClientId));
-            Debug.Log($"[Approval] Approved {context.ClientId} ({registry.Count})");
+            registry.Add(new ConnectedPlayer(context.ClientId, payload.PlayerName.Trim()));
+            Debug.Log($"[Approval] Approved {context.ClientId} '{payload.PlayerName}' ({registry.Count})");
         }
+        private void Reject(NetworkManager.ConnectionApprovalResponse response, ulong clientId, string reason, string details)
+        {
+            response.Approved = false;
+            response.Reason = reason;
+
+            Debug.Log(string.IsNullOrEmpty(details)
+                ? $"[Approval] Rejected {clientId}: {reason}"
+                : $"[Approval] Rejected {clientId}: {reason} ({details})");
+        }
+
     }
 
 }

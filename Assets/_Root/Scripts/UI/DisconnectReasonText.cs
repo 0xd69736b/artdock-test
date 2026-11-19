@@ -13,6 +13,8 @@ namespace Menu.UI
             {
                 DisconnectReasons.SERVER_FULL => "Session is full",
                 DisconnectReasons.CONNECTION_FAILED => "Could not connect",
+                DisconnectReasons.INVALID_PAYLOAD => "Incompatible client",
+                DisconnectReasons.INVALID_NAME => "Invalid player name",
                 _ => $"Disconnected: {reason}",
             };
         }

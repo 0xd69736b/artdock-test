@@ -5,5 +5,7 @@ namespace Core.Network
     {
         public const string SERVER_FULL = "server_full";
         public const string CONNECTION_FAILED = "connection_failed";
+        public const string INVALID_PAYLOAD = "invalid_payload";
+        public const string INVALID_NAME = "invalid_name";
     }
 }

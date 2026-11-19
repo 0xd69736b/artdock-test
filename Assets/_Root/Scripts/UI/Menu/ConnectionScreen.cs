@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 namespace Menu.UI
 {
@@ -17,13 +18,17 @@ namespace Menu.UI
         private TMP_InputField addressTxt;
         [SerializeField]
         private TMP_Text statusTxt;
+        [SerializeField]
+        private TMP_InputField playerNameTxt;
 
         private ConnectionService connectionService;
+        private LocalPlayerProfile profile;
 
         [Inject]
-        private void Construct(ConnectionService connectionService)
+        private void Construct(ConnectionService connectionService, LocalPlayerProfile profile)
         {
             this.connectionService = connectionService;
+            this.profile = profile;
         }
 
 
@@ -38,6 +43,7 @@ namespace Menu.UI
             ((TMP_Text)addressTxt.placeholder).text = connectionService.AddressHint;
             connectionService.StateChanged += OnStateChanged;
             OnStateChanged(connectionService.State);
+            playerNameTxt.text = profile.Name;
         }
 
         private void OnDestroy()
@@ -57,14 +63,34 @@ namespace Menu.UI
 
         private void OnJoinClicked()
         {
-            if(!connectionService.Join(addressTxt.text, out string error))
+            if (!TryApplyPlayerName(out string error))
+            {
+                statusTxt.text = error;
+                return;
+            }
+
+            if(!connectionService.Join(addressTxt.text, out error))
                 statusTxt.text = error;
         }
 
         private void OnHostClicked()
         {
-            if(!connectionService.Host(addressTxt.text, out string error))
+            if (!TryApplyPlayerName(out string error))
+            {
                 statusTxt.text = error;
+                return;
+            }
+
+            if (!connectionService.Host(addressTxt.text, out error))
+                statusTxt.text = error;
+        }
+
+        private bool TryApplyPlayerName(out string error)
+        {
+            bool success = PlayerNameValidator.TryNormalize(playerNameTxt.text, out string playerName, out error);
+            if(success)
+                profile.Name = playerName;
+            return success;
         }
 
 

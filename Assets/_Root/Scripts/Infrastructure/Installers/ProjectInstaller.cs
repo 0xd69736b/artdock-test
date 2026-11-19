@@ -55,9 +55,11 @@ namespace Core.Infrastructure
         {
             Container.BindInstance(projectDeps.SessionConfig);
             Container.Bind<PlayerRegistry>().AsSingle();
-            Container.Bind<IConnectionPayloadProvider>().To<EmptyPayloadProvider>().AsSingle();
+            Container.Bind<LocalPlayerProfile>().AsSingle();
+            Container.Bind<IConnectionPayloadProvider>().To<NamePayloadProvider>().AsSingle();
 
             // Approve rules run in binding order. Order matters. Cheap checks first; later steps add lines here.
+            Container.Bind<IApproveRule>().To<PlayerNameRule>().AsSingle();
             Container.Bind<IApproveRule>().To<MaxPlayersRule>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<ConnectionApprovalHandler>().AsSingle();

@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 namespace Menu.UI
 {

@@ -1,5 +1,4 @@
-﻿using Core.Network.Session;
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 
 namespace Core.Network.Config
@@ -11,7 +10,10 @@ namespace Core.Network.Config
         private int maxPlayers;
         [SerializeField]
         private NetworkObject sessionStatePrefab;
+        [SerializeField]
+        private int sceneLoadTimeout = 30;
         public int MaxPlayers => maxPlayers;
         public NetworkObject SessionStatePrefab => sessionStatePrefab;
+        public int SceneLoadTimeout => sceneLoadTimeout;
     }
 }

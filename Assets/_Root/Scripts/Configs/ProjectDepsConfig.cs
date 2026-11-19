@@ -1,4 +1,5 @@
 using Core.Network.Config;
+using Loading.UI;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -12,10 +13,13 @@ namespace Core.Infrastructure.Config
         private NetworkManager networkManagerPrefab;
         [SerializeField]
         private SessionConfig sessionConfig;
+        [SerializeField]
+        private LoadingScreen loadingScreenPrefab;
         
 
         public NetworkManager NetworkManagerPrefab { get => networkManagerPrefab; }
         public SessionConfig SessionConfig { get => sessionConfig; }
+        public LoadingScreen LoadingScreenPrefab { get => loadingScreenPrefab; }
     }
 
 }

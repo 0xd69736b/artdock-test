@@ -49,15 +49,27 @@ namespace Core.Network
 
         private void LoadLobby()
         {
-            SceneEventProgressStatus status = networkManager.SceneManager.LoadScene(SceneConstants.LOBBY_SCENE_NAME, LoadSceneMode.Single);
-
-            if (status != SceneEventProgressStatus.Started)
-                Debug.LogError($"[Scenes] Could not load {SceneConstants.LOBBY_SCENE_NAME}: {status}");
+            LoadNetworkScene(SceneConstants.LOBBY_SCENE_NAME);
         }
 
         private bool IsInMenu()
         {
             return SceneManager.GetActiveScene().name == SceneConstants.MENU_SCENE_NAME;
+        }
+
+        public bool LoadGame()
+        {
+            return LoadNetworkScene(SceneConstants.GAME_SCENE_NAME);
+        }
+
+        private bool LoadNetworkScene(string scene)
+        {
+            SceneEventProgressStatus status = networkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+
+            if (status != SceneEventProgressStatus.Started)
+                Debug.LogError($"[Scenes] Could not load {scene}: {status}");
+
+            return status == SceneEventProgressStatus.Started;
         }
     }
 }

@@ -15,6 +15,9 @@ namespace Menu.UI
                 DisconnectReasons.CONNECTION_FAILED => "Could not connect",
                 DisconnectReasons.INVALID_PAYLOAD => "Incompatible client",
                 DisconnectReasons.INVALID_NAME => "Invalid player name",
+                DisconnectReasons.LOADING_TIMEOUT => "Took too long to load",
+                DisconnectReasons.GAME_LOADING => "Game is loading, try again later",
+
                 _ => $"Disconnected: {reason}",
             };
         }

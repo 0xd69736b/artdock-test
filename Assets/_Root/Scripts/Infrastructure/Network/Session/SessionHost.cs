@@ -1,24 +1,30 @@
 ﻿using Core.Network.Config;
+using Core.Network.Levels;
+using Core.Network.Lobby;
 using System;
 using Unity.Netcode;
 using Zenject;
 
 namespace Core.Network.Session
 {
-    public class SessionHost : IInitializable, IDisposable
+    public class SessionHost : IInitializable, IDisposable, ILobbyController
     {
         private readonly NetworkManager networkManager;
         private readonly SessionConfig sessionConfig;
         private readonly SessionStateProvider sessionStateProvider;
         private readonly PlayerRegistry registry;
+        private readonly LevelLoadCoordinator loadCoordinator;
+
+        public bool CanStartGame => networkManager.IsHost && sessionStateProvider.IsActive && sessionStateProvider.Phase == ESessionPhase.Lobby;
 
         public SessionHost(NetworkManager networkManager, SessionConfig sessionConfig, 
-                           SessionStateProvider sessionStateProvider, PlayerRegistry registry) 
+                           SessionStateProvider sessionStateProvider, PlayerRegistry registry, LevelLoadCoordinator loadCoordinator) 
         {
             this.networkManager = networkManager;
             this.sessionConfig = sessionConfig;
             this.sessionStateProvider = sessionStateProvider;
             this.registry = registry;
+            this.loadCoordinator = loadCoordinator;
         }
 
         public void Dispose()
@@ -62,6 +68,14 @@ namespace Core.Network.Session
         {
             string name = registry.TryGet(clientId, out ConnectedPlayer p) ? p.PlayerName : $"Player {clientId}";
             sessionStateProvider.State.AddOrUpdatePlayer(clientId, name);
+        }
+
+        public void StartGame()
+        {
+            if (!CanStartGame)
+                return;
+
+            loadCoordinator.LoadGame();
         }
     }
 }

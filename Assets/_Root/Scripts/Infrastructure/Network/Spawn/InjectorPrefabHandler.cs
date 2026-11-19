@@ -18,11 +18,8 @@ namespace Core.Network.Spawn
 
         public NetworkObject Instantiate(ulong ownerClientId, Vector3 position, Quaternion rotation)
         {
-            NetworkObject netInstance = container.InstantiatePrefabForComponent<NetworkObject>(prefab, position, rotation, null);
-
-            netInstance.transform.SetParent(null, true);
-            SceneManager.MoveGameObjectToScene(netInstance.gameObject, SceneManager.GetActiveScene());
-
+            NetworkObject netInstance = GameObject.Instantiate(prefab, position, rotation, null).GetComponent<NetworkObject>();
+            container.InjectGameObject(netInstance.gameObject);
             return netInstance;
         }
 

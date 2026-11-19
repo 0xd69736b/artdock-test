@@ -4,9 +4,11 @@ using Core.Network;
 using Core.Network.Approve;
 using Core.Network.Approve.Payload;
 using Core.Network.Approve.Rules;
+using Core.Network.Levels;
 using Core.Network.Session;
 using Core.Network.Spawn;
 using Core.Network.UTP;
+using Loading.UI;
 using System;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -38,6 +40,8 @@ namespace Core.Infrastructure
             InstallTransport();
             InstallConnection();
 
+            Container.Bind<LoadingScreen>().FromComponentInNewPrefab(projectDeps.LoadingScreenPrefab).AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<LevelLoadCoordinator>().AsSingle();
             Container.BindInterfacesTo<SessionHost>().AsSingle();
         }
 
@@ -67,6 +71,7 @@ namespace Core.Infrastructure
 
             // Approve rules run in binding order. Order matters. Cheap checks first; later steps add lines here.
             Container.Bind<IApproveRule>().To<PlayerNameRule>().AsSingle();
+            Container.Bind<IApproveRule>().To<SessionPhaseRule>().AsSingle();
             Container.Bind<IApproveRule>().To<MaxPlayersRule>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<ConnectionApprovalHandler>().AsSingle();

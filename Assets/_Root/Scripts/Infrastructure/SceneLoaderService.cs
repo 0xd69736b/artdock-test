@@ -56,6 +56,10 @@ namespace Core.Infrastructure
             {
                 OnLoadStarted?.Invoke();
                 AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+
+                if (operation == null)
+                    return false;
+
                 while (!operation.isDone)
                 {
                     if (cancellation.IsCancellationRequested || cancellationTokenSource.IsCancellationRequested)

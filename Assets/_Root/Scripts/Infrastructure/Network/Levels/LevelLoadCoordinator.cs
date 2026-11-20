@@ -14,6 +14,7 @@ namespace Core.Network.Levels
         private readonly SessionStateProvider provider;
         private readonly SessionSceneFlow sceneFlow;
         private readonly SessionConfig sessionConfig;
+        private readonly List<ulong> timedOut = new List<ulong>();
 
         public event Action LevelReady;
 
@@ -50,18 +51,22 @@ namespace Core.Network.Levels
             if (e.SceneEventType == SceneEventType.LoadComplete)
                 Debug.Log($"[Loading] Client {e.ClientId} loaded");
             else if (e.SceneEventType == SceneEventType.LoadEventCompleted)
-                Complete(e.ClientsThatTimedOut);
+                Complete(e.ClientsThatCompleted);
         }
 
-        private void Complete(List<ulong> timedOut)
+        private void Complete(List<ulong> completed)
         {
             StopTracking();
+
+            foreach (ulong id in networkManager.ConnectedClientsIds)
+                if (id != NetworkManager.ServerClientId && !completed.Contains(id))
+                    timedOut.Add(id);
+
             foreach (ulong id in timedOut)
-                if (networkManager.ConnectedClients.ContainsKey(id))
-                {
-                    Debug.LogWarning($"[Loading] Client {id} did not load in time");
-                    networkManager.DisconnectClient(id, DisconnectReasons.LOADING_TIMEOUT);
-                }
+            {
+                Debug.LogWarning($"[Loading] Client {id} did not load in time");
+                networkManager.DisconnectClient(id, DisconnectReasons.LOADING_TIMEOUT);
+            }
 
             if (provider.IsActive) provider.State.SetPhase(ESessionPhase.InGame);
             Debug.Log("[Loading] Everyone loaded Game");

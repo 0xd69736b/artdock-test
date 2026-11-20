@@ -2,7 +2,7 @@
 
 namespace Core.Network.Levels
 {
-    interface ILevelLoadEvents
+    public interface ILevelLoadEvents
     {
         event Action LevelReady;
     }

@@ -17,7 +17,8 @@ namespace Menu.UI
                 DisconnectReasons.INVALID_NAME => "Invalid player name",
                 DisconnectReasons.LOADING_TIMEOUT => "Took too long to load",
                 DisconnectReasons.GAME_LOADING => "Game is loading, try again later",
-
+                DisconnectReasons.HOST_LEFT => "Host left the session",
+                DisconnectReasons.CONNECTION_LOST => "Connection to the host was lost",
                 _ => $"Disconnected: {reason}",
             };
         }

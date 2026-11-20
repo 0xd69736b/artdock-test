@@ -14,6 +14,7 @@ namespace Core.Network
         private ITransportAdapter transport;
         private IConnectionPayloadProvider payloadProvider;
         private bool leavingByUser;
+        private bool wasConnected;
 
         public EConnectionState State { get; private set; } = EConnectionState.Offline;
         public string LastDisconnectReason { get; private set; } = string.Empty;
@@ -38,6 +39,7 @@ namespace Core.Network
             networkManager.OnClientConnectedCallback -= OnClientConnectedCallback;
             networkManager.OnClientDisconnectCallback -= OnClientDisconnectCallback;
             networkManager.OnClientStopped -= OnClientStopped;
+            Application.quitting -= OnQuitting;
         }
 
         
@@ -48,6 +50,12 @@ namespace Core.Network
             networkManager.OnClientDisconnectCallback += OnClientDisconnectCallback;
             networkManager.OnClientStopped += OnClientStopped;
             networkManager.NetworkConfig.NetworkTransport = transport.Transport;
+            Application.quitting += OnQuitting;
+        }
+
+        private void OnQuitting()
+        {
+            leavingByUser = true;
         }
 
         private void OnClientStopped(bool isHost)
@@ -57,24 +65,22 @@ namespace Core.Network
 
         private void OnClientDisconnectCallback(ulong clientId)
         {
-            Debug.Log($"Disconnected client: {clientId}");
+            Debug.Log($"Disconnected client: {clientId} [{networkManager.DisconnectEvent}] {networkManager.DisconnectReason}");
 
             if (networkManager.IsServer)
                 return;   // host: a remote client left, the approval handler updates the registry
 
-            if (leavingByUser)
-                LastDisconnectReason = string.Empty;
+            LastDisconnectReason = leavingByUser ? string.Empty : ResolveReason();
 
-            else
-                LastDisconnectReason = string.IsNullOrEmpty(networkManager.DisconnectReason)
-                    ? DisconnectReasons.CONNECTION_FAILED   // timeout, no host at the address
-                    : networkManager.DisconnectReason;      // server_full, invalid_payload, kicked etc.
         }
 
         private void OnClientConnectedCallback(ulong clientId)
         {
             if (networkManager.LocalClientId == clientId)
+            {
+                wasConnected = true;
                 SetState(EConnectionState.Connected);
+            }
 
             Debug.Log($"Connected client: {clientId}");
         }
@@ -142,6 +148,7 @@ namespace Core.Network
 
         private void BeginConnecting()
         {
+            wasConnected = false;
             leavingByUser = false;
             LastDisconnectReason = string.Empty;
             networkManager.NetworkConfig.ConnectionData = payloadProvider.Create();
@@ -161,6 +168,20 @@ namespace Core.Network
 
             State = state;
             StateChanged?.Invoke(state);
+        }
+
+
+        private string ResolveReason()
+        {
+            string reason = networkManager.DisconnectReason;
+            if (DisconnectReasons.IsSentByHost(reason))
+                return reason;
+            if (!wasConnected)
+                return DisconnectReasons.CONNECTION_FAILED;
+
+            return networkManager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote
+                                                    ? DisconnectReasons.HOST_LEFT
+                                                    : DisconnectReasons.CONNECTION_LOST;
         }
     }
 

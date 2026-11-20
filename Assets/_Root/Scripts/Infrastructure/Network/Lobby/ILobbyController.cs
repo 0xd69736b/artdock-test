@@ -1,7 +1,7 @@
 ﻿
 namespace Core.Network.Lobby
 {
-    interface ILobbyController
+    public interface ILobbyController
     {
         bool CanStartGame { get; }
 

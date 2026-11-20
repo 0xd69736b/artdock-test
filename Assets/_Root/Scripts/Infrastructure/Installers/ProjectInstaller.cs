@@ -8,6 +8,7 @@ using Core.Network.Levels;
 using Core.Network.Session;
 using Core.Network.Spawn;
 using Core.Network.UTP;
+using Core.Player.Input;
 using Loading.UI;
 using System;
 using Unity.Netcode;
@@ -29,6 +30,7 @@ namespace Core.Infrastructure
             Container.Bind<NetworkManager>().FromMethod(_ => Instantiate(projectDeps.NetworkManagerPrefab)).AsSingle().NonLazy();
 
             Container.BindInterfacesAndSelfTo<ConnectionService>().AsSingle().NonLazy();
+            Container.BindInterfacesTo<PlayerInputSystem>().AsSingle().WithArguments(projectDeps.InputActions);
 
             Container.BindInstance(LaunchOptions.FromCommandLine());
             Container.Bind<LaunchAutoStarter>().AsSingle();

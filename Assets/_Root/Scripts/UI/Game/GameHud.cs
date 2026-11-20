@@ -1,6 +1,6 @@
 ﻿using Core.Network;
+using Core.Player.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Zenject;
 
@@ -13,11 +13,13 @@ namespace Game.UI
         [SerializeField] private Button leaveBtn;
 
         private ConnectionService connectionService;
+        private IPlayerInput playerInput;
 
         [Inject]
-        private void Construct(ConnectionService connectionService)
+        private void Construct(ConnectionService connectionService, IPlayerInput playerInput)
         {
             this.connectionService = connectionService;
+            this.playerInput = playerInput;
         }
 
         private void Awake()
@@ -31,16 +33,22 @@ namespace Game.UI
             SetPaused(false);
         }
 
+        private void OnDestroy()
+        {
+            playerInput.GameplayEnabled = false;
+        }
+
         private void Update()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            if (playerInput.PausePressed)
                 SetPaused(!pausePanel.activeSelf);
         }
 
         private void SetPaused(bool paused)
         {
             pausePanel.SetActive(paused);
+            playerInput.GameplayEnabled = !paused;
+
         }
 
         private void OnResumeBtnClicked()

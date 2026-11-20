@@ -2,6 +2,7 @@ using Core.Network.Config;
 using Loading.UI;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Core.Infrastructure.Config
 {
@@ -15,11 +16,13 @@ namespace Core.Infrastructure.Config
         private SessionConfig sessionConfig;
         [SerializeField]
         private LoadingScreen loadingScreenPrefab;
-        
+        [SerializeField]
+        private InputActionAsset inputActions;        
 
         public NetworkManager NetworkManagerPrefab { get => networkManagerPrefab; }
         public SessionConfig SessionConfig { get => sessionConfig; }
         public LoadingScreen LoadingScreenPrefab { get => loadingScreenPrefab; }
+        public InputActionAsset InputActions { get => inputActions; }
     }
 
 }

@@ -15,3 +15,4 @@ MonoBehaviour:
   networkManagerPrefab: {fileID: 5030815728704544301, guid: 6deffac80a4f3c9449acebf8b1eb151b, type: 3}
   sessionConfig: {fileID: 11400000, guid: 150d95d0db63b23449a11f41c8afa3f1, type: 2}
   loadingScreenPrefab: {fileID: 13677495612937352, guid: 13699024ae1c23c4b8299ee774ec19fc, type: 3}
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

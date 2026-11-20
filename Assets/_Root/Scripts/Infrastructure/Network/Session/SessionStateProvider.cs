@@ -57,6 +57,18 @@ namespace Core.Network.Session
             Changed?.Invoke();
         }
 
-
+        public bool TryGetPlayer(ulong clientId, out SessionPlayer player)
+        {
+            for(int i = 0; i < players.Count; ++i)
+            {
+                if(players[i].ClientId == clientId)
+                {
+                    player = players[i];
+                    return true;
+                }
+            }
+            player = null;
+            return false;
+        }
     }
 }

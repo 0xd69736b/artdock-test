@@ -58,6 +58,8 @@ namespace Core.Network.Levels
         {
             StopTracking();
 
+            timedOut.Clear();
+
             foreach (ulong id in networkManager.ConnectedClientsIds)
                 if (id != NetworkManager.ServerClientId && !completed.Contains(id))
                     timedOut.Add(id);

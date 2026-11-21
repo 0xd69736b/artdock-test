@@ -23,6 +23,7 @@ namespace Boot.EntryPoint
 
         private void DoSetup()
         {
+            Application.targetFrameRate = 60;
             _sceneLoaderService.LoadScene(SceneConstants.MENU_SCENE_NAME, null);
         }
     }

@@ -51,6 +51,7 @@ namespace Core.Infrastructure
         {
             Container.Bind<UnityTransport>().FromMethod(FindUnityTransport).AsSingle();
             Container.Bind<ITransportAdapter>().To<UnityTransportAdapter>().AsSingle();
+            Container.Bind<NetworkSimulatorSetup>().FromComponentInNewPrefab(projectDeps.NetworkSimulatorPrefab).AsSingle().NonLazy();
         }
 
         private UnityTransport FindUnityTransport(InjectContext context)

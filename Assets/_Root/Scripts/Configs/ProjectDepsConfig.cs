@@ -1,4 +1,5 @@
 using Core.Network.Config;
+using Core.Network.UTP;
 using Loading.UI;
 using Unity.Netcode;
 using UnityEngine;
@@ -17,12 +18,15 @@ namespace Core.Infrastructure.Config
         [SerializeField]
         private LoadingScreen loadingScreenPrefab;
         [SerializeField]
-        private InputActionAsset inputActions;        
+        private InputActionAsset inputActions;
+        [SerializeField]
+        private NetworkSimulatorSetup networkSimulatorPrefab;
 
         public NetworkManager NetworkManagerPrefab { get => networkManagerPrefab; }
         public SessionConfig SessionConfig { get => sessionConfig; }
         public LoadingScreen LoadingScreenPrefab { get => loadingScreenPrefab; }
         public InputActionAsset InputActions { get => inputActions; }
+        public NetworkSimulatorSetup NetworkSimulatorPrefab { get => networkSimulatorPrefab; }
     }
 
 }

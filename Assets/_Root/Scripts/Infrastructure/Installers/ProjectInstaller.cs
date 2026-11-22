@@ -1,5 +1,6 @@
 using Core.Infrastructure.Config;
 using Core.Infrastructure.Launch;
+using Core.Items;
 using Core.Network;
 using Core.Network.Approve;
 using Core.Network.Approve.Payload;
@@ -45,6 +46,7 @@ namespace Core.Infrastructure
             Container.Bind<LoadingScreen>().FromComponentInNewPrefab(projectDeps.LoadingScreenPrefab).AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<LevelLoadCoordinator>().AsSingle();
             Container.BindInterfacesTo<SessionHost>().AsSingle();
+            InstallItems();
         }
 
         private void InstallTransport()
@@ -78,6 +80,14 @@ namespace Core.Infrastructure
             Container.Bind<IApproveRule>().To<MaxPlayersRule>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<ConnectionApprovalHandler>().AsSingle();
+        }
+
+
+        private void InstallItems()
+        {
+            Container.BindInstance(projectDeps.ItemConfig);
+            Container.Bind<ItemRegistry>().AsSingle();
+            Container.Bind<ItemAuthority>().AsSingle();
         }
 
 

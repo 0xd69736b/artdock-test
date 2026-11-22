@@ -1,3 +1,4 @@
+using Core.Items;
 using Core.Network.Config;
 using Core.Network.UTP;
 using Loading.UI;
@@ -21,12 +22,16 @@ namespace Core.Infrastructure.Config
         private InputActionAsset inputActions;
         [SerializeField]
         private NetworkSimulatorSetup networkSimulatorPrefab;
+        [SerializeField]
+        private ItemConfig itemConfig;
 
         public NetworkManager NetworkManagerPrefab { get => networkManagerPrefab; }
         public SessionConfig SessionConfig { get => sessionConfig; }
         public LoadingScreen LoadingScreenPrefab { get => loadingScreenPrefab; }
         public InputActionAsset InputActions { get => inputActions; }
         public NetworkSimulatorSetup NetworkSimulatorPrefab { get => networkSimulatorPrefab; }
+        public ItemConfig ItemConfig { get => itemConfig; }
+
     }
 
 }

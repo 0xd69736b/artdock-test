@@ -8,7 +8,7 @@ namespace Core.Player.Input
     public class PlayerInputSystem : IPlayerInput, IInitializable, IDisposable
     {
         private readonly InputActionAsset asset;
-        private InputAction move, look, jump, sprint, pause;
+        private InputAction move, look, jump, sprint, pause, spawnItem;
         private bool gameplayEnabled;
 
         public Vector2 Move => gameplayEnabled ? move.ReadValue<Vector2>() : Vector2.zero;
@@ -16,6 +16,7 @@ namespace Core.Player.Input
         public bool JumpPressed => gameplayEnabled && jump.WasPressedThisFrame();
         public bool SprintHeld => gameplayEnabled && sprint.IsPressed();
         public bool PausePressed => pause.WasPressedThisFrame();
+        public bool SpawnItemPressed => gameplayEnabled && spawnItem.WasPressedThisFrame();
 
         // Own copy of asset, enable/disable wouldn't affect on it
         public PlayerInputSystem(InputActionAsset asset)
@@ -31,6 +32,7 @@ namespace Core.Player.Input
             jump = map.FindAction("Jump", true);
             sprint = map.FindAction("Sprint", true);
             pause = map.FindAction("Pause", true);
+            spawnItem = map.FindAction("SpawnItem", true);
             map.Enable();
         }
 

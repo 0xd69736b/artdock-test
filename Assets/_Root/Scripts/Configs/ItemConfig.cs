@@ -22,6 +22,9 @@ namespace Core.Items
         [SerializeField, Min(0.5f)] private float grabRange = 3;
         [SerializeField, Min(0.5f)] private float holdDistance = 1.2f;
         [SerializeField, Min(0.5f)] private float requestTimeout = 3;
+        [SerializeField, Min(0.5f)] private float throwSpeed = 12;
+        [SerializeField, Min(0.5f)] private float maxThrowSpeed = 25;
+
 
         public NetworkObject ItemPrefab => itemPrefab;
         public int MaxItems => maxItems;
@@ -32,6 +35,8 @@ namespace Core.Items
         public float GrabRange => grabRange;
         public float HoldDistance => holdDistance;
         public float RequestTimeout => requestTimeout;
+        public float ThrowSpeed => throwSpeed;
+        public float MaxThrowSpeed => maxThrowSpeed;
     }
 
 }

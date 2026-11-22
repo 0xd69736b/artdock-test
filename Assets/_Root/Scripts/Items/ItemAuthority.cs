@@ -89,8 +89,21 @@ namespace Core.Items
                 rotation = item.transform.rotation;
             }
 
+            velocity = Vector3.ClampMagnitude(velocity, config.MaxThrowSpeed);
+
             item.ServerRelease(position, rotation, velocity);
-            Debug.Log($"[Items] Client {clientId} released item {item.NetworkObjectId}");
+            Debug.Log($"[Items] Client {clientId} released item {item.NetworkObjectId} at {velocity.magnitude:F1} m/s");
+            reason = null;
+            return true;
+        }
+
+        public bool TryDelete(ulong clientId, NetworkPhysicalItem item, out string reason)
+        {
+            if (item == null || !item.IsSpawned || item.HolderClientId != clientId)
+                return Fail("not holding this item", out reason);
+
+            Debug.Log($"[Items] Client {clientId} deleted item {item.NetworkObjectId}");
+            item.NetworkObject.Despawn();
             reason = null;
             return true;
         }

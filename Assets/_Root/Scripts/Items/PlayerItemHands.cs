@@ -77,8 +77,12 @@ namespace Core.Items
             if (!held.IsOwner || releasing != null)
                 return;
 
-            if (input.InteractPressed)
+            if (input.ThrowPressed)
+                Release(held, head.forward * config.ThrowSpeed + characterController.velocity);
+            else if (input.InteractPressed)
                 Release(held, characterController.velocity);
+            else if (input.DeletePressed)
+                RequestDeleteRpc(held.NetworkObject);
         }
 
         private void LateUpdate()
@@ -163,6 +167,15 @@ namespace Core.Items
                 Debug.Log($"[Items] Rejected release from client {OwnerClientId}: {reason}");
                 ReleaseRejectedRpc();
             }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestDeleteRpc(NetworkObjectReference itemRef, RpcParams rpcParams = default)
+        {
+            if (!IsFromOwner(rpcParams))
+                return;
+            if (!authority.TryDelete(OwnerClientId, Resolve(itemRef), out string reason))
+                Debug.Log($"[Items] Rejected delete from client {OwnerClientId}: {reason}");
         }
 
         [Rpc(SendTo.Owner)]

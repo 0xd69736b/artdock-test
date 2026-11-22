@@ -20,8 +20,8 @@ namespace Core.Infrastructure.Launch
     {
         // Must stay below the transport's disconnect timeout (30 s), otherwise the host drops the sleeping client.
         private const int MAX_LOAD_DELAY_SECONDS = 25;
-        private const int MAX_NET_DELAY_MS = 1000;
-        private const int MAX_NET_JITTER_MS = 500;
+        private const int MAX_NET_DELAY_MS = 5000;
+        private const int MAX_NET_JITTER_MS = 1000;
 
         public LaunchMode Mode { get; private set; } = LaunchMode.Menu;
         public string Address { get; private set; }

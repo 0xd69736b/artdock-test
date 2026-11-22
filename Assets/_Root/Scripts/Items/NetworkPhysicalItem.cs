@@ -12,6 +12,7 @@ namespace Core.Items
 
         [SerializeField] private Rigidbody body;
         [SerializeField] private Collider itemCollider;
+        [SerializeField] private float despawnBelowHeight = -10f;
 
         private readonly NetworkVariable<ulong> holder = new NetworkVariable<ulong>(NO_HOLDER);
         private ItemRegistry registry;
@@ -23,6 +24,15 @@ namespace Core.Items
         private void Construct(ItemRegistry registry)
         {
             this.registry = registry;
+        }
+
+        private void FixedUpdate()
+        {
+            if (IsSpawned && IsServer && !IsHeld && transform.position.y < despawnBelowHeight)
+            {
+                Debug.Log($"[Items] Item {NetworkObjectId} fell out of the level; despawned");
+                NetworkObject.Despawn();
+            }
         }
 
         public override void OnNetworkSpawn()

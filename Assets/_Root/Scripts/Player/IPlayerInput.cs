@@ -12,5 +12,7 @@ namespace Core.Player.Input
         bool PausePressed { get; }
         bool SpawnItemPressed { get; }
         bool InteractPressed { get; }
+        bool ThrowPressed { get; }
+        bool DeletePressed { get; }
     }
 }

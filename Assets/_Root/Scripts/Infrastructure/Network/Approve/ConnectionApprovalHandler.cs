@@ -66,8 +66,8 @@ namespace Core.Network.Approve
                 }
 
             response.Approved = true;
-            registry.Add(new ConnectedPlayer(context.ClientId, payload.PlayerName.Trim()));
-            Debug.Log($"[Approval] Approved {context.ClientId} '{payload.PlayerName}' ({registry.Count})");
+            registry.Add(new ConnectedPlayer(context.ClientId, payload.PlayerName.Trim(), payload.PlayerId));
+            Debug.Log($"[Approval] Approved {context.ClientId} '{payload.PlayerName}' id: {payload.PlayerId} ({registry.Count})");
         }
         private void Reject(NetworkManager.ConnectionApprovalResponse response, ulong clientId, string reason, string details)
         {

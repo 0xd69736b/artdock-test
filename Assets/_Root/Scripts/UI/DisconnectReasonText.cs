@@ -19,6 +19,9 @@ namespace Menu.UI
                 DisconnectReasons.GAME_LOADING => "Game is loading, try again later",
                 DisconnectReasons.HOST_LEFT => "Host left the session",
                 DisconnectReasons.CONNECTION_LOST => "Connection to the host was lost",
+                DisconnectReasons.VERSION_MISMATCH => "Different game version than the host",
+                DisconnectReasons.DUPLICATE_PLAYER => "This player is already in the session",
+                DisconnectReasons.REJECTED => "The host rejected the connection",
                 _ => $"Disconnected: {reason}",
             };
         }

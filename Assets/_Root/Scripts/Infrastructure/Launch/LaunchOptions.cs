@@ -15,6 +15,7 @@ namespace Core.Infrastructure.Launch
     /// <c>artdock-test.exe -mode client -address 192.168.0.10:7777 -name Bob -netDelay 75 -netJitter 20 -netLoss 5</c>.
     /// The address is in the active transport's format and is validated by the transport adapter.
     /// Test-only: <c>-loadDelay 10</c> makes this instance hang for 10 s while loading the Game scene.
+    /// <c>-buildVersion 0.0.0-test</c> fakes another game version; <c>-playerId X</c> fixes the player id.
     /// </summary>
     public sealed class LaunchOptions
     {
@@ -30,6 +31,9 @@ namespace Core.Infrastructure.Launch
         public int NetDelayMs { get; private set; }
         public int NetJitterMs { get; private set; }
         public int NetLossPercent { get; private set; }
+        public string BuildVersionOverride { get; private set; }
+        public string PlayerIdOverride { get; private set; }
+
         public bool HasNetSimulation => NetDelayMs > 0 || NetJitterMs > 0 || NetLossPercent > 0;
 
         public static LaunchOptions FromCommandLine() => Parse(Environment.GetCommandLineArgs());
@@ -69,6 +73,12 @@ namespace Core.Infrastructure.Launch
                     case "-netloss":
                         if (int.TryParse(value, out int netLoss)) options.NetLossPercent = Math.Clamp(netLoss, 0, 100);
                         break;
+                    case "-buildversion":
+                        options.BuildVersionOverride = value;
+                        break;
+                    case "-playerid":
+                        options.PlayerIdOverride = value;
+                        break;
                 }
             }
 
@@ -78,7 +88,8 @@ namespace Core.Infrastructure.Launch
         public override string ToString()
         {
             return $"mode {Mode}, address {Address ?? "-"}, name {PlayerName ?? "-"}, loadDelay {LoadDelaySeconds}, " +
-                   $"net {NetDelayMs}/{NetJitterMs} ms, loss {NetLossPercent}%";
+                   $"net {NetDelayMs}/{NetJitterMs} ms, loss {NetLossPercent}%, " +
+                   $"version {BuildVersionOverride ?? "-"}, playerId {PlayerIdOverride ?? "-"}";
         }
     }
 

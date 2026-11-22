@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42f0aa93238214840b611164a135c276, type: 3}
   m_Name: SessionConfig
   m_EditorClassIdentifier: Assembly-CSharp::Core.Network.Config.SessionConfig
-  maxPlayers: 3
+  maxPlayers: 4
   sessionStatePrefab: {fileID: 4519944256982954978, guid: dbaf5a01a44fb9644bce1abbbf925432, type: 3}
   sceneLoadTimeout: 30

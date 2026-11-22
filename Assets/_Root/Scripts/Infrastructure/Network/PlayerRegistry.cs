@@ -6,11 +6,13 @@ namespace Core.Network
     {
         public ulong ClientId { get; }
         public string PlayerName { get; }
+        public string PlayerId { get; }
 
-        public ConnectedPlayer(ulong clientId, string playerName)
+        public ConnectedPlayer(ulong clientId, string playerName, string playerId)
         {
             ClientId = clientId;
             PlayerName = playerName;
+            PlayerId = playerId;
         }
     }
 
@@ -39,6 +41,17 @@ namespace Core.Network
         public void Clear()
         {
             players.Clear();
+        }
+
+        public bool ContainsPlayerId(string playerId)
+        {
+            foreach (ConnectedPlayer player in players.Values)
+            {
+                if (player.PlayerId == playerId)
+                    return true;
+            }
+
+            return false;
         }
 
     }

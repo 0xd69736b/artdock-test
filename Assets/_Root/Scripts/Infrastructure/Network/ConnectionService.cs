@@ -170,18 +170,20 @@ namespace Core.Network
             StateChanged?.Invoke(state);
         }
 
-
         private string ResolveReason()
         {
             string reason = networkManager.DisconnectReason;
             if (DisconnectReasons.IsSentByHost(reason))
                 return reason;
+
             if (!wasConnected)
-                return DisconnectReasons.CONNECTION_FAILED;
+                return networkManager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote
+                     ? DisconnectReasons.REJECTED            // host closed us before approval; its reason was lost
+                     : DisconnectReasons.CONNECTION_FAILED;  // never reached the host
 
             return networkManager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote
-                                                    ? DisconnectReasons.HOST_LEFT
-                                                    : DisconnectReasons.CONNECTION_LOST;
+                 ? DisconnectReasons.HOST_LEFT
+                 : DisconnectReasons.CONNECTION_LOST;
         }
     }
 

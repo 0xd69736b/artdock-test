@@ -7,8 +7,11 @@ namespace Core.Network
     public sealed class ConnectionPayload
     {
         public const int MAX_BYTES = 256;
+        public const int MAX_FIELD_LENGTH = 64;
 
         public string PlayerName { get; set; }
+        public string PlayerId { get; set; }
+        public string BuildVersion { get; set; }
 
         public byte[] ToBytes() => Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(this));
 
@@ -16,8 +19,17 @@ namespace Core.Network
         {
             payload = null;
 
-            if (data == null || data.Length == 0) { error = "empty payload"; return false; }
-            if (data.Length > MAX_BYTES) { error = $"payload is {data.Length} bytes, max {MAX_BYTES}"; return false; }
+            if (data == null || data.Length == 0) 
+            { 
+                error = "empty payload"; 
+                return false; 
+            }
+
+            if (data.Length > MAX_BYTES) 
+            { 
+                error = $"payload is {data.Length} bytes, max {MAX_BYTES}"; 
+                return false; 
+            }
 
             try
             {
@@ -29,8 +41,31 @@ namespace Core.Network
                 return false;
             }
 
-            error = payload == null ? "payload is null" : null; 
-            return payload != null;
+            if (payload == null) 
+            { 
+                error = "payload is null"; 
+                return false; 
+            }
+
+            if (!IsValidField(payload.PlayerId)) 
+            { 
+                error = "invalid player id"; 
+                return false; 
+            }
+
+            if (!IsValidField(payload.BuildVersion)) 
+            { 
+                error = "invalid build version"; 
+                return false; 
+            }
+
+            error = null;
+            return true;
+        }
+
+        private static bool IsValidField(string value)
+        {
+            return !string.IsNullOrWhiteSpace(value) && value.Length <= MAX_FIELD_LENGTH;
         }
     }
 }

@@ -70,14 +70,18 @@ namespace Core.Infrastructure
         private void InstallConnection()
         {
             Container.BindInstance(projectDeps.SessionConfig);
+            Container.Bind<BuildInfo>().AsSingle();
             Container.Bind<PlayerRegistry>().AsSingle();
             Container.Bind<LocalPlayerProfile>().AsSingle();
-            Container.Bind<IConnectionPayloadProvider>().To<NamePayloadProvider>().AsSingle();
+            Container.Bind<IConnectionPayloadProvider>().To<PlayerPayloadProvider>().AsSingle();
 
-            // Approve rules run in binding order. Order matters. Cheap checks first; later steps add lines here.
+            // Approve rules run in binding order. Order matters.
+
+            Container.Bind<IApproveRule>().To<BuildVersionRule>().AsSingle();
             Container.Bind<IApproveRule>().To<PlayerNameRule>().AsSingle();
             Container.Bind<IApproveRule>().To<SessionPhaseRule>().AsSingle();
             Container.Bind<IApproveRule>().To<MaxPlayersRule>().AsSingle();
+            Container.Bind<IApproveRule>().To<DuplicatePlayerRule>().AsSingle();
 
             Container.BindInterfacesAndSelfTo<ConnectionApprovalHandler>().AsSingle();
         }

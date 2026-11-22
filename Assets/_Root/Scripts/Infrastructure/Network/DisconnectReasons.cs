@@ -13,11 +13,16 @@ namespace Core.Network
         public const string GAME_LOADING = "game_loading";
         public const string HOST_LEFT = "host_left";
         public const string CONNECTION_LOST = "connection_lost";
+        public const string VERSION_MISMATCH = "version_mismatch";
+        public const string DUPLICATE_PLAYER = "duplicate_player";
+        // Client-side fallback: the host closed the connection before approval and its reason was lost.
+        public const string REJECTED = "rejected";
 
 
-        private static readonly HashSet<string> sentByHost = new HashSet<string> { SERVER_FULL, INVALID_PAYLOAD, 
-                                                                                   INVALID_NAME, LOADING_TIMEOUT, 
-                                                                                   GAME_LOADING };
+        private static readonly HashSet<string> sentByHost = new HashSet<string> { SERVER_FULL, INVALID_PAYLOAD,
+                                                                                   INVALID_NAME, LOADING_TIMEOUT,
+                                                                                   GAME_LOADING, VERSION_MISMATCH,
+                                                                                   DUPLICATE_PLAYER };
 
         public static bool IsSentByHost(string reason)
         {

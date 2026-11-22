@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68a2a16eae8be184993e57cb5fe05f5c, type: 3}
+  m_Name: ItemConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Items.ItemConfig
+  itemPrefab: {fileID: 5222439930133106643, guid: c1fbd198265a1ab4a9633cca118648ef, type: 3}
+  maxItems: 40
+  spawnCooldown: 0.4
+  spawnDistance: 1.5
+  lagTolerance: 4

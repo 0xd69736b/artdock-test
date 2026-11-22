@@ -17,3 +17,4 @@ MonoBehaviour:
   loadingScreenPrefab: {fileID: 13677495612937352, guid: 13699024ae1c23c4b8299ee774ec19fc, type: 3}
   inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   networkSimulatorPrefab: {fileID: 9134675630355519733, guid: 04146a00a3d0be14f8b4677a1aace48e, type: 3}
+  itemConfig: {fileID: 11400000, guid: 8729b7a2a2856b740a7c68978cc20f92, type: 2}

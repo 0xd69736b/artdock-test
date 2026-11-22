@@ -87,7 +87,7 @@ namespace Core.Infrastructure
         {
             Container.BindInstance(projectDeps.ItemConfig);
             Container.Bind<ItemRegistry>().AsSingle();
-            Container.Bind<ItemAuthority>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ItemAuthority>().AsSingle();
         }
 
 

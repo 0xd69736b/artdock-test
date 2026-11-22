@@ -19,5 +19,19 @@ namespace Core.Items
         {
             items.Remove(item);
         }
+
+        public bool FindHeldBy(ulong clientId, out  NetworkPhysicalItem item)
+        {
+            for (int i = 0; i < items.Count; ++i)
+            {
+                if (items[i].HolderClientId == clientId)
+                {
+                    item = items[i];
+                    return true;
+                }
+            }
+            item = null;
+            return false;
+        }
     }
 }

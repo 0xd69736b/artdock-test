@@ -18,12 +18,20 @@ namespace Core.Items
                  "The host's copy lags behind by the interpolation buffer and jitter (~0.2-0.3 s) x sprint speed.")]
         [SerializeField, Min(0f)] private float lagTolerance = 4f;
 
+        [Header("Interaction")]
+        [SerializeField, Min(0.5f)] private float grabRange = 3;
+        [SerializeField, Min(0.5f)] private float holdDistance = 1.2f;
+        [SerializeField, Min(0.5f)] private float requestTimeout = 3;
+
         public NetworkObject ItemPrefab => itemPrefab;
         public int MaxItems => maxItems;
         public float SpawnCooldown => spawnCooldown;
         public float SpawnDistance => spawnDistance;
         public float LagTolerance => lagTolerance;
 
+        public float GrabRange => grabRange;
+        public float HoldDistance => holdDistance;
+        public float RequestTimeout => requestTimeout;
     }
 
 }

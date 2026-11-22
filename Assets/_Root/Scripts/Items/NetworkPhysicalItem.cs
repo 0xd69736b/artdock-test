@@ -52,6 +52,30 @@ namespace Core.Items
             itemCollider.enabled = !IsHeld;
         }
 
+        public void ServerAssignHolder(ulong clientId)
+        {
+            holder.Value = clientId;
+            if (OwnerClientId != clientId)
+                NetworkObject.ChangeOwnership(clientId);
+            ApplyPhysicsState();
+        }
+
+        public void ServerRelease(Vector3 position, Quaternion rotation, Vector3 velocity)
+        {
+            holder.Value = NO_HOLDER;
+            if (OwnerClientId != NetworkManager.ServerClientId)
+                NetworkObject.RemoveOwnership();
+
+            // Set transformations to holder's
+            transform.SetPositionAndRotation(position, rotation);
+            ApplyPhysicsState();
+            body.position = position;
+            body.rotation = rotation;
+            body.linearVelocity = velocity;
+            body.angularVelocity = Vector3.zero;
+            body.WakeUp();
+        }
+
         private void OnValidate()
         {
             if (body == null) 

@@ -6,7 +6,7 @@ using Zenject;
 
 namespace Core.Items
 {
-    public class ItemAuthority
+    public class ItemAuthority : IInitializable, IDisposable
     {
         private readonly NetworkManager networkManager;
         private readonly ItemRegistry registry;
@@ -55,6 +55,69 @@ namespace Core.Items
         {
             reason = message;
             return false;
+        }
+
+        public bool TryGrab(ulong clientId, Vector3 headPosition, NetworkPhysicalItem item, out string reason)
+        {
+            if (item == null || !item.IsSpawned)
+                return Fail("item no longer exists", out reason);
+            if (item.IsHeld)
+                return Fail($"item {item.NetworkObjectId} is already held by client {item.HolderClientId}", out reason);
+            if (registry.FindHeldBy(clientId, out NetworkPhysicalItem holdItem))
+                return Fail("hands are busy", out reason);
+
+            float distance = Vector3.Distance(item.transform.position, headPosition);
+            if (distance > config.GrabRange + config.LagTolerance)
+                return Fail($"item {item.NetworkObjectId} is too far ({distance:F1} m)", out reason);
+
+            item.ServerAssignHolder(clientId);
+            Debug.Log($"[Items] Client {clientId} grabbed item {item.NetworkObjectId}");
+            reason = null;
+            return true;
+        }
+
+        public bool TryRelease(ulong clientId, Vector3 headPosition, NetworkPhysicalItem item,
+                               Vector3 position, Quaternion rotation, Vector3 velocity, out string reason)
+        {
+            if (item == null || !item.IsSpawned || item.HolderClientId != clientId)
+                return Fail("not holding this item", out reason);
+
+            //Check, that we really hold the cube
+            if (Vector3.Distance(position, headPosition) > config.HoldDistance + config.LagTolerance)
+            {
+                position = item.transform.position;
+                rotation = item.transform.rotation;
+            }
+
+            item.ServerRelease(position, rotation, velocity);
+            Debug.Log($"[Items] Client {clientId} released item {item.NetworkObjectId}");
+            reason = null;
+            return true;
+        }
+
+        public void Initialize()
+        {
+            networkManager.OnClientDisconnectCallback += OnClientDisconnectCallback;
+        }
+
+        public void Dispose()
+        {
+            if(networkManager != null) 
+                networkManager.OnClientDisconnectCallback -= OnClientDisconnectCallback;            
+        }
+
+        private void OnClientDisconnectCallback(ulong clientId)
+        {
+            nextSpawnTime.Remove(clientId);
+
+            if (!networkManager.IsServer)
+                return;
+
+            if (!registry.FindHeldBy(clientId, out NetworkPhysicalItem item))
+                return;
+
+            item.ServerRelease(item.transform.position, item.transform.rotation, Vector3.zero);
+            Debug.Log($"[Items] Client {clientId} disconnected while holding item {item.NetworkObjectId}; dropped");
         }
     }
 }

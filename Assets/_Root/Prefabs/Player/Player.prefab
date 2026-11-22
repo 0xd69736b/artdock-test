@@ -211,7 +211,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 1.6, z: 0.159}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8859421402446546808}
   m_Father: {fileID: 5215521489517215387}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &2174992324944511064
@@ -615,6 +616,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Core.Items.PlayerItemHands
   ShowTopMostFoldoutHeaderGroup: 1
   head: {fileID: 1354774057244809527}
+  holdRoot: {fileID: 8859421402446546808}
+  characterController: {fileID: 8816072131668652627}
 --- !u!1 &5715253283623884070
 GameObject:
   m_ObjectHideFlags: 0
@@ -956,6 +959,37 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 2561821790742165693}
   m_maskType: 0
+--- !u!1 &8443134601234516281
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8859421402446546808}
+  m_Layer: 0
+  m_Name: HoldRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8859421402446546808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8443134601234516281}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.3, z: 1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1354774057244809527}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8756219066566819174
 GameObject:
   m_ObjectHideFlags: 0

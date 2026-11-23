@@ -14,5 +14,6 @@ namespace Core.Player.Input
         bool InteractPressed { get; }
         bool ThrowPressed { get; }
         bool DeletePressed { get; }
+        bool ChangeColorPressed { get; }
     }
 }

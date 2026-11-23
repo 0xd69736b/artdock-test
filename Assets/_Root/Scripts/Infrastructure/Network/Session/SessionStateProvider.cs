@@ -48,7 +48,8 @@ namespace Core.Network.Session
                 SessionPlayer player = new SessionPlayer(networkPlayer.ClientId, networkPlayer.Name.ToString(), 
                                                          NetworkManager.ServerClientId == networkPlayer.ClientId,
                                                          networkManager.LocalClientId == networkPlayer.ClientId,
-                                                         networkPlayer.PingMs);
+                                                         networkPlayer.PingMs,
+                                                         networkPlayer.ColorIndex);
                 players.Add(player);
 
             }

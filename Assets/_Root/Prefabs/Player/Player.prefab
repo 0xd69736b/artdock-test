@@ -424,6 +424,7 @@ GameObject:
   - component: {fileID: 6388854300904268367}
   - component: {fileID: 8234007326995123731}
   - component: {fileID: 4616223327073885836}
+  - component: {fileID: 6960793304188119188}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -618,6 +619,21 @@ MonoBehaviour:
   head: {fileID: 1354774057244809527}
   holdRoot: {fileID: 8859421402446546808}
   characterController: {fileID: 8816072131668652627}
+--- !u!114 &6960793304188119188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5395809831343922875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01bf5d97b944f234f9d4f32c5fdbcd68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Player.PlayerView
+  ShowTopMostFoldoutHeaderGroup: 1
+  tinted:
+  - {fileID: 2825805743052272931}
 --- !u!1 &5715253283623884070
 GameObject:
   m_ObjectHideFlags: 0

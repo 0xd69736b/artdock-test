@@ -1,4 +1,6 @@
-﻿using Unity.Netcode;
+﻿using Core.Network.Config;
+using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using Zenject;
 
@@ -13,16 +15,19 @@ namespace Core.Network.Session
         private NetworkList<NetworkPlayerEntry> players;
         private SessionStateProvider sessionStateProvider;
         private ConnectionService connectionService;
+        private readonly Dictionary<ulong, float> nextColorChange = new Dictionary<ulong, float>();
+        private SessionConfig sessionConfig;
 
         public ESessionPhase Phase => phase.Value;
         public int PlayerCount => players.Count;
         public NetworkPlayerEntry GetPlayer(int index) => players[index];
 
         [Inject]
-        public void Construct(SessionStateProvider sessionStateProvider, ConnectionService connectionService)
+        public void Construct(SessionStateProvider sessionStateProvider, ConnectionService connectionService, SessionConfig sessionConfig)
         {
             this.sessionStateProvider = sessionStateProvider;
             this.connectionService = connectionService;
+            this.sessionConfig = sessionConfig;
         }
 
         private void Awake()
@@ -61,11 +66,13 @@ namespace Core.Network.Session
             int index = IndexOf(clientId);
             if (index < 0)
             {
+                entry.ColorIndex = (byte)(clientId % (ulong)sessionConfig.PlayerColorCount);
                 players.Add(entry);
                 return;
             }
 
             entry.PingMs = players[index].PingMs;
+            entry.ColorIndex = players[index].ColorIndex;
             if (!players[index].Equals(entry))
                 players[index] = entry;
         }
@@ -74,6 +81,7 @@ namespace Core.Network.Session
         {
             if (!IsServer) 
                 return;
+            nextColorChange.Remove(clientId);
             int index = IndexOf(clientId);
             if (index >= 0) 
                 players.RemoveAt(index);
@@ -130,6 +138,31 @@ namespace Core.Network.Session
         private void KickedRpc(RpcParams rpcParams = default)
         {
             connectionService.LeaveByHostRequest(DisconnectReasons.KICKED);
+        }
+
+        /// <summary>Any peer: asks the host to switch the caller to the next color.</summary>
+        public void RequestNextColor()
+        {
+            RequestNextColorRpc();
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestNextColorRpc(RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            float now = Time.unscaledTime;
+            if (nextColorChange.TryGetValue(sender, out float allowedAt) && now < allowedAt)
+                return;   // cooldown
+
+            int index = IndexOf(sender);
+            if (index < 0)
+                return;
+
+            nextColorChange[sender] = now + sessionConfig.ColorChangeCooldown;
+            NetworkPlayerEntry entry = players[index];
+            entry.ColorIndex = (byte)((entry.ColorIndex + 1) % sessionConfig.PlayerColorCount);
+            players[index] = entry;
+            Debug.Log($"[Session] Client {sender} changed color to {entry.ColorIndex}");
         }
 
     }

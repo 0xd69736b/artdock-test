@@ -8,23 +8,26 @@ namespace Core.Network.Session
     {
         public ulong ClientId;
         public FixedString64Bytes Name;
+        public ushort PingMs;
 
         public NetworkPlayerEntry(ulong clientId, string name)
         {
             ClientId = clientId;
             Name = default;
             Name.CopyFromTruncated(name ?? string.Empty);
+            PingMs = 0;
         }
 
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
         {
             s.SerializeValue(ref ClientId);
             s.SerializeValue(ref Name);
+            s.SerializeValue(ref PingMs);
         }
 
         public bool Equals(NetworkPlayerEntry other)
         {
-            return ClientId == other.ClientId && Name.Equals(other.Name);
+            return ClientId == other.ClientId && Name.Equals(other.Name) && PingMs == other.PingMs;
         }
 
         public override bool Equals(object obj)
@@ -34,7 +37,7 @@ namespace Core.Network.Session
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(ClientId, Name);
+            return HashCode.Combine(ClientId, Name, PingMs);
         }
     }
 }

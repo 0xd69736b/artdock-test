@@ -7,18 +7,22 @@ namespace Core.Network.Session
     [RequireComponent(typeof(NetworkObject))]
     public class SessionNetworkState : NetworkBehaviour
     {
+        private const int PING_CHANGE_THRESHOLD_MS = 2;
+
         private readonly NetworkVariable<ESessionPhase> phase = new NetworkVariable<ESessionPhase>(ESessionPhase.Lobby);
         private NetworkList<NetworkPlayerEntry> players;
         private SessionStateProvider sessionStateProvider;
+        private ConnectionService connectionService;
 
         public ESessionPhase Phase => phase.Value;
         public int PlayerCount => players.Count;
         public NetworkPlayerEntry GetPlayer(int index) => players[index];
 
         [Inject]
-        public void Construct(SessionStateProvider sessionStateProvider)
+        public void Construct(SessionStateProvider sessionStateProvider, ConnectionService connectionService)
         {
             this.sessionStateProvider = sessionStateProvider;
+            this.connectionService = connectionService;
         }
 
         private void Awake()
@@ -52,12 +56,18 @@ namespace Core.Network.Session
         {
             if (!IsServer) 
                 return;
+
             var entry = new NetworkPlayerEntry(clientId, name);
             int index = IndexOf(clientId);
-            if (index < 0) 
+            if (index < 0)
+            {
                 players.Add(entry);
-            else if (!players[index].Equals(entry)) 
-                    players[index] = entry;
+                return;
+            }
+
+            entry.PingMs = players[index].PingMs;
+            if (!players[index].Equals(entry))
+                players[index] = entry;
         }
 
         public void RemovePlayer(ulong clientId)
@@ -85,9 +95,42 @@ namespace Core.Network.Session
             sessionStateProvider.Refresh();
         }
 
-        private void OnPlayersChanged(NetworkListEvent<NetworkPlayerEntry> newList)
+        private void OnPlayersChanged(NetworkListEvent<NetworkPlayerEntry> change)
         {
-            sessionStateProvider.Refresh();
+            // Value = an existing entry changed (ping); only joins and leaves are worth a log line.
+            sessionStateProvider.Refresh(change.Type != NetworkListEvent<NetworkPlayerEntry>.EventType.Value);
         }
+
+        public void SetPing(ulong clientId, int pingMs)
+        {
+            if (!IsServer)
+                return;
+
+            int index = IndexOf(clientId);
+            if (index < 0)
+                return;
+
+            NetworkPlayerEntry entry = players[index];
+            ushort clamped = (ushort)Mathf.Clamp(pingMs, 0, ushort.MaxValue);
+            if (Mathf.Abs(entry.PingMs - clamped) < PING_CHANGE_THRESHOLD_MS)
+                return;
+
+            entry.PingMs = clamped;
+            players[index] = entry;
+        }
+
+        /// <summary>Tells one client it is kicked. Unlike a disconnect reason, an RPC survives lag and loss.</summary>
+        public void NotifyKicked(ulong clientId)
+        {
+            if (IsServer)
+                KickedRpc(RpcTarget.Single(clientId, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void KickedRpc(RpcParams rpcParams = default)
+        {
+            connectionService.LeaveByHostRequest(DisconnectReasons.KICKED);
+        }
+
     }
 }

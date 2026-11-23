@@ -36,7 +36,7 @@ namespace Core.Network.Session
             Changed?.Invoke();
         }
 
-        public void Refresh()
+        public void Refresh(bool logPlayers = true)
         {
             if(State == null) 
                 return;
@@ -47,12 +47,14 @@ namespace Core.Network.Session
                 NetworkPlayerEntry networkPlayer = State.GetPlayer(i);
                 SessionPlayer player = new SessionPlayer(networkPlayer.ClientId, networkPlayer.Name.ToString(), 
                                                          NetworkManager.ServerClientId == networkPlayer.ClientId,
-                                                         networkManager.LocalClientId == networkPlayer.ClientId);
+                                                         networkManager.LocalClientId == networkPlayer.ClientId,
+                                                         networkPlayer.PingMs);
                 players.Add(player);
 
             }
 
-            Debug.Log($"[Session] Players {players.Count}: {string.Join(", ", players.ConvertAll(p => p.Name))}");
+            if(logPlayers)
+                Debug.Log($"[Session] Players {players.Count}: {string.Join(", ", players.ConvertAll(p => p.Name))}");
 
             Changed?.Invoke();
         }

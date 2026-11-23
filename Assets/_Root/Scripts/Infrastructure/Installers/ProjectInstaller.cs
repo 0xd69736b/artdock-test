@@ -46,6 +46,7 @@ namespace Core.Infrastructure
             Container.Bind<LoadingScreen>().FromComponentInNewPrefab(projectDeps.LoadingScreenPrefab).AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<LevelLoadCoordinator>().AsSingle();
             Container.BindInterfacesTo<SessionHost>().AsSingle();
+            Container.BindInterfacesTo<PingReporter>().AsSingle();
             InstallItems();
         }
 

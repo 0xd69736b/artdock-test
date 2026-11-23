@@ -15,9 +15,14 @@ namespace Lobby.UI
 
         private readonly List<PlayerRecordView> records = new List<PlayerRecordView>();
         private SessionStateProvider provider;
+        private ISessionModeration moderation;
 
         [Inject]
-        private void Construct(SessionStateProvider provider) => this.provider = provider;
+        private void Construct(SessionStateProvider provider, ISessionModeration moderation)
+        {
+            this.provider = provider;
+            this.moderation = moderation;
+        }
 
         private void Start()
         {
@@ -42,7 +47,7 @@ namespace Lobby.UI
                 bool used = i < players.Count;
                 records[i].gameObject.SetActive(used);
                 if (used)
-                    records[i].Bind(players[i]);
+                    records[i].Bind(players[i], moderation.CanKick(players[i].ClientId), moderation.Kick);
             }
         }
     }

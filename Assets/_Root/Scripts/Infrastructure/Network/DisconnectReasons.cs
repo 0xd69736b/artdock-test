@@ -17,12 +17,13 @@ namespace Core.Network
         public const string DUPLICATE_PLAYER = "duplicate_player";
         // Client-side fallback: the host closed the connection before approval and its reason was lost.
         public const string REJECTED = "rejected";
+        public const string KICKED = "kicked";
 
 
         private static readonly HashSet<string> sentByHost = new HashSet<string> { SERVER_FULL, INVALID_PAYLOAD,
                                                                                    INVALID_NAME, LOADING_TIMEOUT,
                                                                                    GAME_LOADING, VERSION_MISMATCH,
-                                                                                   DUPLICATE_PLAYER };
+                                                                                   DUPLICATE_PLAYER, KICKED };
 
         public static bool IsSentByHost(string reason)
         {

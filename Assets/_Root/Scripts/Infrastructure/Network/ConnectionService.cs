@@ -15,6 +15,8 @@ namespace Core.Network
         private IConnectionPayloadProvider payloadProvider;
         private bool leavingByUser;
         private bool wasConnected;
+        // Reason the host sent over RPC before removing us; survives lag, unlike the disconnect reason.
+        private string hostNotice;
 
         public EConnectionState State { get; private set; } = EConnectionState.Offline;
         public string LastDisconnectReason { get; private set; } = string.Empty;
@@ -70,8 +72,10 @@ namespace Core.Network
             if (networkManager.IsServer)
                 return;   // host: a remote client left, the approval handler updates the registry
 
-            LastDisconnectReason = leavingByUser ? string.Empty : ResolveReason();
-
+            if (!string.IsNullOrEmpty(hostNotice))
+                LastDisconnectReason = hostNotice;
+            else
+                LastDisconnectReason = leavingByUser ? string.Empty : ResolveReason();
         }
 
         private void OnClientConnectedCallback(ulong clientId)
@@ -151,6 +155,7 @@ namespace Core.Network
             wasConnected = false;
             leavingByUser = false;
             LastDisconnectReason = string.Empty;
+            hostNotice = string.Empty;
             networkManager.NetworkConfig.ConnectionData = payloadProvider.Create();
             SetState(EConnectionState.Connecting);
         }
@@ -184,6 +189,17 @@ namespace Core.Network
             return networkManager.DisconnectEvent == NetworkTransport.DisconnectEvents.ClosedByRemote
                  ? DisconnectReasons.HOST_LEFT
                  : DisconnectReasons.CONNECTION_LOST;
+        }
+
+        /// <summary>The host asked us to leave (kick): remember why, then disconnect ourselves.</summary>
+        public void LeaveByHostRequest(string reason)
+        {
+            if (networkManager.IsServer)
+                return;
+
+            Debug.Log($"[Connection] Host asked to leave: {reason}");
+            hostNotice = reason;
+            networkManager.Shutdown();
         }
     }
 

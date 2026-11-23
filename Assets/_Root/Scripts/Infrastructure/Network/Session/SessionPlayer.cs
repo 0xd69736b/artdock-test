@@ -7,12 +7,14 @@ namespace Core.Network.Session
         public string Name { get; }
         public bool IsHost { get; }
         public bool IsLocal { get; }
-        public SessionPlayer(ulong clientId, string name, bool isHost, bool isLocal)
+        public int PingMs { get; }
+        public SessionPlayer(ulong clientId, string name, bool isHost, bool isLocal, int pingMs)
         {
             ClientId = clientId;
             Name = name;
             IsHost = isHost;
             IsLocal = isLocal;
+            PingMs = pingMs;
         }
     }
 }

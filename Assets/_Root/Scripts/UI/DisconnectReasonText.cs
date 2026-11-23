@@ -22,6 +22,7 @@ namespace Menu.UI
                 DisconnectReasons.VERSION_MISMATCH => "Different game version than the host",
                 DisconnectReasons.DUPLICATE_PLAYER => "This player is already in the session",
                 DisconnectReasons.REJECTED => "The host rejected the connection",
+                DisconnectReasons.KICKED => "Kicked by the host",
                 _ => $"Disconnected: {reason}",
             };
         }
